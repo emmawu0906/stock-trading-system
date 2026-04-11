@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>股票卡片</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC',sans-serif;background:#111;color:#fff;min-height:100vh;padding-bottom:70px}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;height:56px;background:#1a1a1a;border-top:1px solid #222;display:flex;z-index:100}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#555;font-size:10px;cursor:pointer;transition:color .2s}
+.tab-item.active{color:#48dbfb}
+.tab-icon{font-size:22px;margin-bottom:2px}
+.page{display:none;padding:16px}
+.page.active{display:block}
+.time-box{text-align:center;padding:12px 0 4px}
+.time-big{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.time-date{font-size:13px;color:#666;margin-top:2px}
+.action-box{border-radius:14px;padding:16px;margin:10px 0;text-align:center}
+.action-box.green{background:#0a2e1a;border:1.5px solid #2ed573}
+.action-box.yellow{background:#2a2200;border:1.5px solid #ffd32a}
+.action-box.red{background:#2a0a0a;border:1.5px solid #ff4757}
+.action-box.gray{background:#1a1a1a;border:1px solid #333}
+.action-label{font-size:11px;color:#888;letter-spacing:3px;margin-bottom:4px}
+.action-text{font-size:20px;font-weight:700;line-height:1.4}
+.action-sub{font-size:13px;color:#888;margin-top:6px}
+.price-bar{background:#1a1a1a;border-radius:14px;padding:16px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;border:1px solid #222}
+.price-name{font-size:13px;color:#888}
+.price-value{font-size:32px;font-weight:800}
+.price-change{font-size:16px;font-weight:600;margin-top:2px}
+.price-green{color:#2ed573}
+.price-red{color:#ff4757}
+.price-gray{color:#666}
+.price-info{display:flex;gap:16px;margin-top:4px}
+.price-info-item{font-size:11px;color:#666}
+.info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
+.info-cell{background:#1a1a1a;border-radius:10px;padding:10px;text-align:center;border:1px solid #222}
+.info-cell .l{font-size:11px;color:#555}
+.info-cell .v{font-size:16px;font-weight:700;margin-top:2px}
+.section-title{font-size:12px;color:#555;margin:16px 0 6px;letter-spacing:2px}
+.rule-card{background:#1a1a1a;border-radius:10px;padding:12px 14px;margin:5px 0;display:flex;align-items:center;border:1px solid #222}
+.rule-price{font-size:18px;font-weight:800;width:72px;flex-shrink:0}
+.rule-action{font-size:13px;flex:1;margin-left:10px;color:#ccc}
+.rule-action b{color:#ff6b6b}
+.rule-action .hold{color:#2ed573}
+.rule-action .buy{color:#48dbfb}
+.redline{background:#1a0505;border:2px solid #ff4757;border-radius:14px;padding:16px;margin:12px 0;text-align:center}
+.redline .price{font-size:52px;font-weight:900;color:#ff4757}
+.redline .label{font-size:12px;color:#ff6b6b;margin-top:4px}
+.tip{background:#1a1800;border:1px solid #332;border-radius:10px;padding:12px 14px;margin:5px 0;font-size:13px;color:#cca}
+.cal-header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.cal-title{font-size:20px;font-weight:700}
+.cal-nav{font-size:28px;color:#48dbfb;cursor:pointer;padding:0 16px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day-header{text-align:center;font-size:11px;color:#555;padding:8px 0}
+.cal-day{text-align:center;padding:10px 0;border-radius:10px;font-size:14px;cursor:pointer;position:relative}
+.cal-day:active{background:#333}
+.cal-day.today{background:#1a2a3a;border:1px solid #48dbfb;font-weight:700}
+.cal-day.has-record::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:5px;height:5px;background:#2ed573;border-radius:50%}
+.cal-day.empty{color:#333}
+.cal-day.weekend{color:#444}
+.record-card{background:#1a1a1a;border-radius:12px;padding:16px;margin:12px 0;border:1px solid #222}
+.record-date{font-size:16px;font-weight:700;color:#48dbfb;margin-bottom:8px}
+.record-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #222;font-size:13px}
+.record-row:last-child{border:none}
+.record-label{color:#888}
+.record-value{font-weight:600}
+.no-record{text-align:center;color:#444;padding:40px 0;font-size:14px}
+.profile-card{background:#1a1a1a;border-radius:14px;padding:20px;margin:10px 0;border:1px solid #222}
+.profile-title{font-size:18px;font-weight:700;margin-bottom:12px}
+.profile-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #222;font-size:14px}
+.profile-row:last-child{border:none}
+.profile-label{color:#888}
+.rule-list{margin-top:12px}
+.rule-item{background:#111;border-radius:10px;padding:12px 14px;margin:6px 0;font-size:13px;color:#ccc;border:1px solid #222}
+.rule-item b{color:#ff6b6b}
+.rule-item .g{color:#2ed573}
+</style>
+</head>
+<body>
+
+<div class="page active" id="page-home">
+<div class="time-box"><div class="time-big" id="clock">--:--</div><div class="time-date" id="date-line">加载中</div></div>
+<div style="text-align:center;margin:4px 0 8px"><button onclick="location.reload(true)" style="background:#222;color:#48dbfb;border:1px solid #333;border-radius:20px;padding:6px 20px;font-size:12px;cursor:pointer">🔄 刷新数据</button></div>
+<div class="action-box yellow" id="action-box"><div class="action-label">现在做什么</div><div class="action-text" id="action-text">加载中</div><div class="action-sub" id="action-sub"></div></div>
+<div class="price-bar"><div><div class="price-name">江波龙 301308</div><div class="price-value price-gray" id="stock-price">341.30</div><div class="price-info"><div class="price-info-item">成本 326.02</div><div class="price-info-item" id="stock-pnl">浮盈 +13,750</div></div></div><div style="text-align:right"><div class="price-change price-green" id="stock-change">+4.85%</div><div style="font-size:11px;color:#555;margin-top:4px" id="stock-time">上周五收盘</div></div></div>
+<div class="info-grid"><div class="info-cell"><div class="l">持仓</div><div class="v">900股</div></div><div class="info-cell"><div class="l">止损</div><div class="v" style="color:#ff4757">330</div></div><div class="info-cell"><div class="l">目标</div><div class="v" style="color:#48dbfb">减到600</div></div></div>
+<div class="section-title">📌 开盘价 → 怎么做</div>
+<div class="rule-card"><div class="rule-price" style="color:#ff6b6b">> 339</div><div class="rule-action"><b>卖300股</b> 找高点就卖</div></div>
+<div class="rule-card"><div class="rule-price" style="color:#ccc">331-338</div><div class="rule-action"><span class="hold">不动</span> 等10:00资金面</div></div>
+<div class="rule-card"><div class="rule-price" style="color:#ccc">324-331</div><div class="rule-action"><span class="hold">不动</span> 等10:00资金面</div></div>
+<div class="rule-card"><div class="rule-price" style="color:#48dbfb">< 324</div><div class="rule-action"><span class="buy">加100股</span> 10:00确认资金面</div></div>
+<div class="section-title">📌 10:00 资金面 → 怎么做</div>
+<div class="rule-card"><div class="rule-price" style="color:#2ed573">🟢 正</div><div class="rule-action"><span class="hold">持有不动</span> 主力在买</div></div>
+<div class="rule-card"><div class="rule-price" style="color:#ff4757">🔴 负</div><div class="rule-action"><b>卖300-400股</b> 主力在跑</div></div>
+<div class="section-title">📌 14:30 还没减？</div>
+<div class="rule-card"><div class="rule-price" style="color:#ccc">> 335</div><div class="rule-action">🟢正→<span class="hold">明天</span> · 🔴负→<b>卖300</b></div></div>
+<div class="rule-card"><div class="rule-price" style="color:#ff6b6b">< 335</div><div class="rule-action"><b>卖300股</b> 不管资金面</div></div>
+<div class="redline"><div style="font-size:11px;color:#a44;letter-spacing:3px">🚨 红线</div><div class="price">330</div><div class="label">跌破立刻减300-400股 · 330卖还赚钱</div></div>
+<div class="section-title">📊 周一三种情景（490天回测）</div>
+<div class="rule-card"><div class="rule-price" style="color:#ffd32a;font-size:14px">50%</div><div class="rule-action">温和低开1-2%（~335-338）回测：连涨4天后67%收跌</div></div>
+<div class="rule-card"><div class="rule-price" style="color:#ff4757;font-size:14px">20%</div><div class="rule-action">大幅低开3-5%（~324-331）等10:00资金面再决定</div></div>
+<div class="rule-card"><div class="rule-price" style="color:#2ed573;font-size:14px">30%</div><div class="rule-action">平开或高开（~339-345）>339直接卖300股降仓</div></div>
+<div class="tip">💡 今天是降仓位的日子，不是赚钱的日子</div>
+<div class="tip">💡 335卖300股还赚2700，不是亏钱</div>
+<div class="tip">💡 不确定就等10:00资金面，别猜</div>
+<div class="tip">💡 连涨4天后从未高开>3%（0/18样本490天）</div>
+</div>
+
+<div class="page" id="page-calendar">
+<div class="cal-header"><div class="cal-nav" id="cal-prev">‹</div><div class="cal-title" id="cal-month-title">2026年4月</div><div class="cal-nav" id="cal-next">›</div></div>
+<div class="cal-grid" id="cal-grid"></div>
+<div id="record-detail"></div>
+</div>
+
+<div class="page" id="page-me">
+<div class="profile-card"><div class="profile-title">📊 账户概览</div>
+<div class="profile-row"><span class="profile-label">总资产</span><span>≈ 30.7万</span></div>
+<div class="profile-row"><span class="profile-label">持仓市值</span><span>≈ 30.7万</span></div>
+<div class="profile-row"><span class="profile-label">现金</span><span>≈ 3万</span></div>
+<div class="profile-row"><span class="profile-label">仓位</span><span style="color:#ff4757">100%</span></div>
+<div class="profile-row"><span class="profile-label">本周盈亏</span><span style="color:#2ed573">+13,750元</span></div>
+<div class="profile-row"><span class="profile-label">累计已实现</span><span style="color:#2ed573">+9,396元</span></div></div>
+<div class="profile-card"><div class="profile-title">📏 我的交易纪律</div><div class="rule-list">
+<div class="rule-item">永远不满仓，最高 <b>80%</b> 仓位</div>
+<div class="rule-item">已知利空≤3天，仓位降到 <b>50%</b> 以下</div>
+<div class="rule-item">连涨4天以上 <b>不加仓</b></div>
+<div class="rule-item">止损线到了 <b>立刻执行</b> 不犹豫</div>
+<div class="rule-item">操作前先 <b>写计划</b>，盘中只执行</div>
+<div class="rule-item">不确定就 <b>等10:00资金面</b>，别猜</div></div></div>
+<div class="profile-card"><div class="profile-title">🧠 我的弱点和应对</div><div class="rule-list">
+<div class="rule-item">弱点：<b>冲动追高</b> → 应对：仓位规则锁死最高80%</div>
+<div class="rule-item">弱点：<b>温和跌纠结</b> → 应对：等10:00资金面决定</div>
+<div class="rule-item">弱点：<b>怕错过</b> → 应对：写好计划只执行不改</div>
+<div class="rule-item">弱点：<b>忘止损</b> → 应对：系统自动报警</div></div></div>
+
+<div class="profile-card"><div class="profile-title">📅 重要日历</div>
+<div class="profile-row"><span class="profile-label">4/13 周一</span><span style="color:#ff4757">减持窗口开启</span></div>
+<div class="profile-row"><span class="profile-label">4/17-22</span><span style="color:#ffd32a">AACR年会（创新药）</span></div>
+<div class="profile-row"><span class="profile-label">4/28</span><span style="color:#2ed573">年报+Q1季报</span></div>
+<div class="profile-row"><span class="profile-label">5-7月</span><span style="color:#48dbfb">长鑫科技IPO</span></div>
+<div class="profile-row"><span class="profile-label">9月</span><span style="color:#48dbfb">苹果折叠iPhone发布</span></div></div>
+</div>
+
+<div class="tab-bar">
+<div class="tab-item active" onclick="switchTab('home',this)"><div class="tab-icon">📋</div>卡片</div>
+<div class="tab-item" onclick="switchTab('calendar',this)"><div class="tab-icon">📅</div>日历</div>
+<div class="tab-item" onclick="switchTab('me',this)"><div class="tab-icon">👤</div>我的</div>
+</div>
+
+<script>
+function switchTab(tab,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));document.getElementById('page-'+tab).classList.add('active');el.classList.add('active');if(tab==='calendar')renderCalendar();}
+
+function updateClock(){
+const now=new Date(),h=now.getHours(),m=now.getMinutes(),mins=h*60+m;
+document.getElementById('clock').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+const days=['周日','周一','周二','周三','周四','周五','周六'];
+document.getElementById('date-line').textContent=`${now.getMonth()+1}月${now.getDate()}日 ${days[now.getDay()]}`;
+const day=now.getDay(),we=day===0||day===6;
+const box=document.getElementById('action-box'),txt=document.getElementById('action-text'),sub=document.getElementById('action-sub');
+if(we){txt.textContent='⚠️ 周一减持窗口开启';sub.textContent='目标：900股→600股 · 8:50看战报';box.className='action-box yellow';}
+else if(mins<525){txt.textContent='等盘前战报';sub.textContent='8:50发到飞书';box.className='action-box gray';}
+else if(mins<570){txt.textContent='👀 看开盘价 对照下面的表';sub.textContent='判断属于哪一行';box.className='action-box yellow';}
+else if(mins<600){txt.textContent='⏳ 别动 等10:00资金面';sub.textContent='还有'+(600-mins)+'分钟';box.className='action-box yellow';}
+else if(mins<690){txt.textContent='📊 看资金面 对照下面的表';sub.textContent='🟢正=拿着 🔴负=减仓';box.className='action-box green';}
+else if(mins<780){txt.textContent='午休 不操作';sub.textContent='13:00继续';box.className='action-box gray';}
+else if(mins<870){txt.textContent='📊 继续观察 注意330红线';sub.textContent='14:30做最后判断';box.className='action-box green';}
+else if(mins<900){txt.textContent='⚡ 最后机会！';sub.textContent='还没减仓就现在减';box.className='action-box red';}
+else{txt.textContent='今天结束了';sub.textContent='等盘后总结';box.className='action-box gray';}
+}
+updateClock();setInterval(updateClock,10000);
+
+// 实时股价（盘中每10秒刷新，非交易时间不刷）
+const COST=326.022, SHARES=900;
+function fetchPrice(){
+  const now=new Date(),day=now.getDay(),h=now.getHours(),m=now.getMinutes(),mins=h*60+m;
+  const isTrading=day>0&&day<6&&((mins>=565&&mins<=695)||(mins>=780&&mins<=905));
+  if(!isTrading)return;
+  // 用腾讯行情接口（JSONP方式）
+  const s=document.createElement('script');
+  s.src='https://qt.gtimg.cn/q=sz301308&r='+Math.random();
+  s.onload=function(){
+    try{
+      const raw=window['v_sz301308'];if(!raw)return;
+      const p=raw.split('~');if(p.length<35)return;
+      const price=parseFloat(p[3]),chg=parseFloat(p[32]),preClose=parseFloat(p[4]);
+      if(price<=0)return;
+      const pnl=((price-COST)*SHARES).toFixed(0);
+      const el=document.getElementById('stock-price');
+      const chgEl=document.getElementById('stock-change');
+      const timeEl=document.getElementById('stock-time');
+      const pnlEl=document.getElementById('stock-pnl');
+      el.textContent=price.toFixed(2);
+      el.className='price-value '+(chg>=0?'price-green':'price-red');
+      chgEl.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
+      chgEl.className='price-change '+(chg>=0?'price-green':'price-red');
+      timeEl.textContent='实时';
+      const pnlNum=parseInt(pnl);
+      pnlEl.textContent='浮盈 '+(pnlNum>=0?'+':'')+pnlNum.toLocaleString();
+      pnlEl.style.color=pnlNum>=0?'#2ed573':'#ff4757';
+      // 红线预警
+      if(price<=330){el.style.textShadow='0 0 20px rgba(255,0,0,0.8)';el.style.animation='blink 0.5s infinite';}
+    }catch(e){}
+    document.body.removeChild(s);
+  };
+  document.body.appendChild(s);
+}
+fetchPrice();setInterval(fetchPrice,10000);
+
+let calYear=2026,calMonth=3;
+const records={
+'2026-04-07':{open:290.82,close:297.5,change:'+4.18%',action:'持有100股观察',result:'✅ 方向正确',pnl:'+4,180'},
+'2026-04-08':{open:318.11,close:323.92,change:'+8.88%',action:'卖出900股锁利',result:'✅ 锁利+9,396元',pnl:'+9,396'},
+'2026-04-09':{open:316.75,close:325.5,change:'+0.49%',action:'持有100股',result:'✅ 未追高',pnl:'+490'},
+'2026-04-10':{open:333.0,close:341.3,change:'+4.85%',action:'加仓800股到900股',result:'⚠️ 满仓风险',pnl:'+14,355'},
+'2026-04-13':{open:0,close:0,change:'—',action:'📋 减持窗口开启',result:'目标：降到600-700股',pnl:'待定'},
+'2026-04-17':{open:0,close:0,change:'—',action:'📋 AACR年会开始(4/17-22)',result:'100+中国药企，400项ADC成果',pnl:'—'},
+'2026-04-22':{open:0,close:0,change:'—',action:'📋 AACR年会结束',result:'数据消化期，好数据公司持续涨',pnl:'—'},
+'2026-04-28':{open:0,close:0,change:'—',action:'📋 江波龙年报+Q1季报',result:'预增150-211%，最大催化',pnl:'—'},
+};
+function renderCalendar(){
+const grid=document.getElementById('cal-grid'),title=document.getElementById('cal-month-title');
+title.textContent=`${calYear}年${calMonth+1}月`;
+const firstDay=new Date(calYear,calMonth,1).getDay(),daysInMonth=new Date(calYear,calMonth+1,0).getDate(),today=new Date();
+let html='';
+['日','一','二','三','四','五','六'].forEach(d=>{html+=`<div class="cal-day-header">${d}</div>`;});
+for(let i=0;i<firstDay;i++)html+='<div class="cal-day empty"></div>';
+for(let d=1;d<=daysInMonth;d++){
+const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const dow=new Date(calYear,calMonth,d).getDay();
+const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===d;
+let cls='cal-day';if(isToday)cls+=' today';if(records[ds])cls+=' has-record';if(dow===0||dow===6)cls+=' weekend';
+html+=`<div class="${cls}" onclick="showRecord('${ds}')">${d}</div>`;
+}
+grid.innerHTML=html;document.getElementById('record-detail').innerHTML='';
+}
+document.getElementById('cal-prev').onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendar();};
+document.getElementById('cal-next').onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendar();};
+function showRecord(ds){
+const r=records[ds],el=document.getElementById('record-detail');
+if(!r){el.innerHTML=`<div class="no-record">${ds}<br>无卡片记录</div>`;return;}
+const chgColor=r.change.startsWith('+')?'#2ed573':'#ff4757';
+const pnlColor=r.pnl.startsWith('+')?'#2ed573':'#ff4757';
+el.innerHTML=`<div class="record-card"><div class="record-date">${ds}</div>
+<div class="record-row"><span class="record-label">开盘</span><span class="record-value">${r.open}</span></div>
+<div class="record-row"><span class="record-label">收盘</span><span class="record-value">${r.close}</span></div>
+<div class="record-row"><span class="record-label">涨跌</span><span class="record-value" style="color:${chgColor}">${r.change}</span></div>
+<div class="record-row"><span class="record-label">操作</span><span class="record-value">${r.action}</span></div>
+<div class="record-row"><span class="record-label">当日盈亏</span><span class="record-value" style="color:${pnlColor}">${r.pnl}元</span></div>
+<div class="record-row"><span class="record-label">复盘</span><span class="record-value">${r.result}</span></div></div>`;
+}
+</script>
+</body>
+</html>

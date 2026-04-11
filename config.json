@@ -1,0 +1,25 @@
+{
+    "holdings": [
+        {
+            "code": "sz301308",
+            "name": "江波龙",
+            "cost": 326.022,
+            "shares": 900,
+            "stop_loss": 330,
+            "take_profit": 360
+        }
+    ],
+    "risk_calendar": [
+        {"date": "2026-04-13", "event": "减持窗口开启（李志雄≤240万股）", "type": "利空"},
+        {"date": "2026-04-17", "event": "AACR年会开始（创新药催化）", "type": "催化"},
+        {"date": "2026-04-28", "event": "江波龙年报+Q1季报", "type": "催化"},
+        {"date": "2026-07-12", "event": "减持窗口关闭", "type": "催化"}
+    ],
+    "watchlist": [
+        {"code": "sz001309", "name": "德明利"},
+        {"code": "sz002475", "name": "立讯精密"},
+        {"code": "sh603986", "name": "兆易创新"},
+        {"code": "sh600900", "name": "长江电力"},
+        {"code": "sz002371", "name": "北方华创"}
+    ]
+}
